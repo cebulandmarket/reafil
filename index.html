@@ -314,20 +314,40 @@
   .places li{
     font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
   }
-  .gallery{
-    margin-top:36px;
-    display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  .reel{margin-top:36px}
+  .reel-frame{
+    position:relative;overflow:hidden;background:#ddd4c6;height:440px;
   }
+  .reel-track{display:flex;height:100%;transition:transform .65s ease}
   .shot{
     appearance:none;border:0;padding:0;margin:0;background:#ddd4c6;
-    cursor:zoom-in;overflow:hidden;aspect-ratio:4/5;display:block;width:100%;
+    cursor:zoom-in;overflow:hidden;display:block;
+    flex:0 0 100%;width:100%;height:100%;
   }
   .shot img{
-    width:100%;height:100%;object-fit:cover;
+    width:100%;height:100%;object-fit:cover;object-position:center;
     transition:transform .7s ease;
   }
-  .shot:first-child{grid-column:span 2;aspect-ratio:16/10}
   .shot:hover img,.shot:focus-visible img{transform:scale(1.045)}
+  .reel-progress{
+    position:absolute;left:0;bottom:0;height:2px;width:100%;
+    background:var(--gold);transform:scaleX(0);transform-origin:left center;
+  }
+  .reel-progress.run{animation:reel-run linear forwards}
+  @keyframes reel-run{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .reel-nav{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:14px;
+  }
+  .reel-nav button{
+    appearance:none;background:transparent;border:1px solid var(--ink);color:var(--ink);
+    font-family:var(--sans);font-size:12px;font-weight:500;letter-spacing:.16em;
+    text-transform:uppercase;padding:10px 16px;cursor:pointer;
+  }
+  .reel-nav button:hover{background:var(--ink);color:var(--paper)}
+  .reel-count{
+    font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  }
 
   .yoga{
     margin-top:64px;
@@ -410,8 +430,7 @@
     .split,.yoga,.skills{grid-template-columns:1fr;gap:18px}
     .services{grid-template-columns:1fr}
     .service,.service:nth-child(even){padding:26px 0;border-left:0}
-    .gallery{grid-template-columns:1fr 1fr}
-    .shot:first-child{grid-column:span 2}
+    .reel-frame{height:320px}
     .yoga-photos img{height:320px}
     .band{padding:64px 0}
     .contact{padding:72px 0}
@@ -423,13 +442,15 @@
     header{padding:14px 16px}
     .brand-name{font-size:18px}
     h1{font-size:4rem}
-    .gallery{gap:8px}
+    .reel-frame{height:240px}
+    .reel-nav button{padding:10px 12px}
     .yoga-photos{grid-template-columns:1fr}
     .yoga-photos img{height:420px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .shot img{transition:none}
+    .shot img,.reel-track{transition:none}
+    .reel-progress{display:none}
   }
 </style>
 </head>
@@ -636,27 +657,37 @@
           <li>Nepal</li>
         </ul>
       </div>
-      <div class="gallery" id="gallery">
-        <button class="shot" type="button" data-full="images/myanmar.jpg" data-alt="Outreach"><img src="images/myanmar.jpg" width="1400" height="1050" alt="Outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/colombia.jpg" data-alt="Outreach"><img src="images/colombia.jpg" width="1050" height="1400" alt="Outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/cambodia.jpg" data-alt="Outreach"><img src="images/cambodia.jpg" width="1048" height="1400" alt="Outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/philippines.jpg" data-alt="Outreach"><img src="images/philippines.jpg" width="1400" height="1050" alt="Outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/kyrgyzstan.jpg" data-alt="Outreach"><img src="images/kyrgyzstan.jpg" width="1400" height="1050" alt="Outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/costarica.jpg" data-alt="Outreach"><img src="images/costarica.jpg" width="1400" height="1050" alt="Outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community.jpg" data-alt="Community and children outreach"><img src="images/community.jpg" width="1400" height="1175" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community2.jpg" data-alt="Community and children outreach"><img src="images/community2.jpg" width="1037" height="1400" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community3.jpg" data-alt="Community and children outreach"><img src="images/community3.jpg" width="1037" height="1400" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community4.jpg" data-alt="Community and children outreach"><img src="images/community4.jpg" width="1054" height="1400" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community5.jpg" data-alt="Community and children outreach"><img src="images/community5.jpg" width="1400" height="935" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community6.jpg" data-alt="Community and children outreach"><img src="images/community6.jpg" width="1600" height="1200" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community7.jpg" data-alt="Community and children outreach"><img src="images/community7.jpg" width="1600" height="1200" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community8.jpg" data-alt="Community and children outreach"><img src="images/community8.jpg" width="1600" height="1200" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community9.jpg" data-alt="Community and children outreach"><img src="images/community9.jpg" width="1600" height="1200" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community10.jpg" data-alt="Community and children outreach"><img src="images/community10.jpg" width="1200" height="1600" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community11.jpg" data-alt="Community and children outreach"><img src="images/community11.jpg" width="1600" height="1200" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community12.jpg" data-alt="Community and children outreach"><img src="images/community12.jpg" width="1600" height="1200" alt="Community and children outreach" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/myanmar-real.jpg" data-alt="Myanmar outreach with children"><img src="images/myanmar-real.jpg" width="1600" height="1197" alt="Myanmar outreach with children" loading="lazy"></button>
-        <button class="shot" type="button" data-full="images/community13.jpg" data-alt="Children making heart hands at outreach"><img src="images/community13.jpg" width="1200" height="1600" alt="Children making heart hands at outreach" loading="lazy"></button>
+      <div class="reel" id="gallery" aria-label="Field notes photos">
+        <div class="reel-frame">
+          <div class="reel-track">
+            <button class="shot" type="button" data-full="images/myanmar.jpg" data-alt="Outreach"><img src="images/myanmar.jpg" width="1400" height="1050" alt="Outreach"></button>
+            <button class="shot" type="button" data-full="images/colombia.jpg" data-alt="Outreach"><img src="images/colombia.jpg" width="1050" height="1400" alt="Outreach"></button>
+            <button class="shot" type="button" data-full="images/cambodia.jpg" data-alt="Outreach"><img src="images/cambodia.jpg" width="1048" height="1400" alt="Outreach"></button>
+            <button class="shot" type="button" data-full="images/philippines.jpg" data-alt="Outreach"><img src="images/philippines.jpg" width="1400" height="1050" alt="Outreach"></button>
+            <button class="shot" type="button" data-full="images/kyrgyzstan.jpg" data-alt="Outreach"><img src="images/kyrgyzstan.jpg" width="1400" height="1050" alt="Outreach"></button>
+            <button class="shot" type="button" data-full="images/costarica.jpg" data-alt="Outreach"><img src="images/costarica.jpg" width="1400" height="1050" alt="Outreach"></button>
+            <button class="shot" type="button" data-full="images/community.jpg" data-alt="Community and children outreach"><img src="images/community.jpg" width="1400" height="1175" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community2.jpg" data-alt="Community and children outreach"><img src="images/community2.jpg" width="1037" height="1400" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community3.jpg" data-alt="Community and children outreach"><img src="images/community3.jpg" width="1037" height="1400" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community4.jpg" data-alt="Community and children outreach"><img src="images/community4.jpg" width="1054" height="1400" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community5.jpg" data-alt="Community and children outreach"><img src="images/community5.jpg" width="1400" height="935" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community6.jpg" data-alt="Community and children outreach"><img src="images/community6.jpg" width="1600" height="1200" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community7.jpg" data-alt="Community and children outreach"><img src="images/community7.jpg" width="1600" height="1200" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community8.jpg" data-alt="Community and children outreach"><img src="images/community8.jpg" width="1600" height="1200" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community9.jpg" data-alt="Community and children outreach"><img src="images/community9.jpg" width="1600" height="1200" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community10.jpg" data-alt="Community and children outreach"><img src="images/community10.jpg" width="1200" height="1600" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community11.jpg" data-alt="Community and children outreach"><img src="images/community11.jpg" width="1600" height="1200" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/community12.jpg" data-alt="Community and children outreach"><img src="images/community12.jpg" width="1600" height="1200" alt="Community and children outreach"></button>
+            <button class="shot" type="button" data-full="images/myanmar-real.jpg" data-alt="Myanmar outreach with children"><img src="images/myanmar-real.jpg" width="1600" height="1197" alt="Myanmar outreach with children"></button>
+            <button class="shot" type="button" data-full="images/community13.jpg" data-alt="Children making heart hands at outreach"><img src="images/community13.jpg" width="1200" height="1600" alt="Children making heart hands at outreach"></button>
+          </div>
+          <i class="reel-progress" aria-hidden="true"></i>
+        </div>
+        <div class="reel-nav">
+          <button class="reel-prev" type="button">Previous</button>
+          <p class="reel-count">1 / 20</p>
+          <button class="reel-next" type="button">Next</button>
+        </div>
       </div>
 
       <div class="yoga">
@@ -715,19 +746,64 @@
   const box = document.getElementById('lightbox');
   const shot = box.querySelector('img');
   const cap = box.querySelector('p');
+  let pauseReel = () => {};
   document.querySelectorAll('[data-full]').forEach((btn) => {
     btn.addEventListener('click', () => {
       shot.src = btn.dataset.full;
       shot.alt = btn.dataset.alt || '';
       cap.textContent = btn.dataset.alt || '';
       box.showModal();
+      pauseReel();
     });
   });
   box.querySelector('.lb-close').addEventListener('click', () => box.close());
   box.addEventListener('click', (e) => {
     if (e.target === box) box.close();
   });
-  box.addEventListener('close', () => { shot.src = ''; });
+  box.addEventListener('close', () => { shot.src = ''; arm(); });
+
+  const reel = document.getElementById('gallery');
+  const track = reel.querySelector('.reel-track');
+  const slides = [...reel.querySelectorAll('.shot')];
+  const count = reel.querySelector('.reel-count');
+  const progress = reel.querySelector('.reel-progress');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const HOLD = 4800;
+  let index = 0;
+  let timer = 0;
+
+  const holding = () => reduce || document.hidden || box.open || reel.matches(':hover');
+
+  function show(n){
+    index = (n + slides.length) % slides.length;
+    track.style.transform = 'translateX(' + (-index * 100) + '%)';
+    count.textContent = (index + 1) + ' / ' + slides.length;
+    slides.forEach((el, i) => {
+      const on = i === index;
+      el.tabIndex = on ? 0 : -1;
+      el.setAttribute('aria-hidden', on ? 'false' : 'true');
+    });
+  }
+
+  pauseReel = () => { clearTimeout(timer); progress.classList.remove('run'); };
+
+  function arm(){
+    clearTimeout(timer);
+    progress.classList.remove('run');
+    if (holding()) return;
+    void progress.offsetWidth;
+    progress.style.animationDuration = HOLD + 'ms';
+    progress.classList.add('run');
+    timer = setTimeout(() => { show(index + 1); arm(); }, HOLD);
+  }
+
+  reel.querySelector('.reel-next').addEventListener('click', () => { show(index + 1); arm(); });
+  reel.querySelector('.reel-prev').addEventListener('click', () => { show(index - 1); arm(); });
+  reel.addEventListener('mouseenter', () => { clearTimeout(timer); progress.classList.remove('run'); });
+  reel.addEventListener('mouseleave', arm);
+  document.addEventListener('visibilitychange', arm);
+  show(0);
+  arm();
 </script>
 </body>
 </html>
