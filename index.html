@@ -314,30 +314,28 @@
   .places li{
     font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
   }
-  .reel{margin-top:36px}
-  .reel-frame{
-    position:relative;overflow:hidden;background:#ddd4c6;height:440px;
+  .reel{
+    --reel-h:400px;
+    margin-top:36px;
+    margin-left:calc(50% - 50vw);
+    margin-right:calc(50% - 50vw);
   }
-  .reel-track{display:flex;height:100%;transition:transform .65s ease}
+  .reel-frame{overflow:hidden;height:var(--reel-h)}
+  .reel-track{
+    display:flex;align-items:center;gap:14px;height:100%;width:max-content;
+    will-change:transform;
+  }
   .shot{
-    appearance:none;border:0;padding:0;margin:0;background:#ddd4c6;
-    cursor:zoom-in;overflow:hidden;display:block;
-    flex:0 0 100%;width:100%;height:100%;
+    appearance:none;border:0;padding:0;margin:0;background:transparent;
+    cursor:zoom-in;display:block;flex:0 0 auto;height:var(--reel-h);line-height:0;
   }
   .shot img{
-    width:100%;height:100%;object-fit:cover;object-position:center;
-    transition:transform .7s ease;
+    height:var(--reel-h);width:auto;max-width:none;object-fit:contain;
   }
-  .shot:hover img,.shot:focus-visible img{transform:scale(1.045)}
-  .reel-progress{
-    position:absolute;left:0;bottom:0;height:2px;width:100%;
-    background:var(--gold);transform:scaleX(0);transform-origin:left center;
-  }
-  .reel-progress.run{animation:reel-run linear forwards}
-  @keyframes reel-run{from{transform:scaleX(0)}to{transform:scaleX(1)}}
   .reel-nav{
+    width:min(1120px,calc(100% - 40px));
+    margin:14px auto 0;
     display:flex;align-items:center;justify-content:space-between;gap:12px;
-    margin-top:14px;
   }
   .reel-nav button{
     appearance:none;background:transparent;border:1px solid var(--ink);color:var(--ink);
@@ -345,9 +343,6 @@
     text-transform:uppercase;padding:10px 16px;cursor:pointer;
   }
   .reel-nav button:hover{background:var(--ink);color:var(--paper)}
-  .reel-count{
-    font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
-  }
 
   .yoga{
     margin-top:64px;
@@ -430,7 +425,7 @@
     .split,.yoga,.skills{grid-template-columns:1fr;gap:18px}
     .services{grid-template-columns:1fr}
     .service,.service:nth-child(even){padding:26px 0;border-left:0}
-    .reel-frame{height:320px}
+    .reel{--reel-h:300px}
     .yoga-photos img{height:320px}
     .band{padding:64px 0}
     .contact{padding:72px 0}
@@ -442,15 +437,15 @@
     header{padding:14px 16px}
     .brand-name{font-size:18px}
     h1{font-size:4rem}
-    .reel-frame{height:240px}
+    .reel{--reel-h:240px}
+    .reel-nav{width:min(1120px,calc(100% - 32px))}
     .reel-nav button{padding:10px 12px}
     .yoga-photos{grid-template-columns:1fr}
     .yoga-photos img{height:420px}
   }
   @media (prefers-reduced-motion:reduce){
     html{scroll-behavior:auto}
-    .shot img,.reel-track{transition:none}
-    .reel-progress{display:none}
+    .shot img{transition:none}
   }
 </style>
 </head>
@@ -681,11 +676,9 @@
             <button class="shot" type="button" data-full="images/myanmar-real.jpg" data-alt="Myanmar outreach with children"><img src="images/myanmar-real.jpg" width="1600" height="1197" alt="Myanmar outreach with children"></button>
             <button class="shot" type="button" data-full="images/community13.jpg" data-alt="Children making heart hands at outreach"><img src="images/community13.jpg" width="1200" height="1600" alt="Children making heart hands at outreach"></button>
           </div>
-          <i class="reel-progress" aria-hidden="true"></i>
         </div>
         <div class="reel-nav">
           <button class="reel-prev" type="button">Previous</button>
-          <p class="reel-count">1 / 20</p>
           <button class="reel-next" type="button">Next</button>
         </div>
       </div>
@@ -746,64 +739,84 @@
   const box = document.getElementById('lightbox');
   const shot = box.querySelector('img');
   const cap = box.querySelector('p');
-  let pauseReel = () => {};
-  document.querySelectorAll('[data-full]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      shot.src = btn.dataset.full;
-      shot.alt = btn.dataset.alt || '';
-      cap.textContent = btn.dataset.alt || '';
-      box.showModal();
-      pauseReel();
-    });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-full]');
+    if (!btn) return;
+    shot.src = btn.dataset.full;
+    shot.alt = btn.dataset.alt || '';
+    cap.textContent = btn.dataset.alt || '';
+    box.showModal();
   });
   box.querySelector('.lb-close').addEventListener('click', () => box.close());
   box.addEventListener('click', (e) => {
     if (e.target === box) box.close();
   });
-  box.addEventListener('close', () => { shot.src = ''; arm(); });
+  box.addEventListener('close', () => { shot.src = ''; });
 
   const reel = document.getElementById('gallery');
+  const frame = reel.querySelector('.reel-frame');
   const track = reel.querySelector('.reel-track');
-  const slides = [...reel.querySelectorAll('.shot')];
-  const count = reel.querySelector('.reel-count');
-  const progress = reel.querySelector('.reel-progress');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const HOLD = 4800;
-  let index = 0;
-  let timer = 0;
+  const originals = [...track.children];
+  originals.forEach((el) => {
+    const copy = el.cloneNode(true);
+    copy.setAttribute('aria-hidden', 'true');
+    copy.tabIndex = -1;
+    track.appendChild(copy);
+  });
 
-  const holding = () => reduce || document.hidden || box.open || reel.matches(':hover');
+  let x = 0;
+  let loop = 0;
+  let hover = false;
+  let last = 0;
+  const SPEED = 0.055;
 
-  function show(n){
-    index = (n + slides.length) % slides.length;
-    track.style.transform = 'translateX(' + (-index * 100) + '%)';
-    count.textContent = (index + 1) + ' / ' + slides.length;
-    slides.forEach((el, i) => {
-      const on = i === index;
-      el.tabIndex = on ? 0 : -1;
-      el.setAttribute('aria-hidden', on ? 'false' : 'true');
-    });
+  function measure(){
+    const a = track.children[0].getBoundingClientRect().left;
+    const b = track.children[originals.length].getBoundingClientRect().left;
+    loop = b - a;
+  }
+  function place(){
+    if (loop > 0){
+      while (x <= -loop) x += loop;
+      while (x > 0) x -= loop;
+    }
+    track.style.transform = 'translate3d(' + x + 'px,0,0)';
+  }
+  function tick(now){
+    const dt = last ? Math.min(now - last, 40) : 16;
+    last = now;
+    if (!reduce && !document.hidden && !box.open && !hover && loop > 0){
+      x -= SPEED * dt;
+      place();
+    }
+    requestAnimationFrame(tick);
+  }
+  function jump(dir){
+    measure();
+    const edge = frame.getBoundingClientRect().left;
+    const shots = [...track.children];
+    let target = null;
+    if (dir > 0){
+      target = shots.find((el) => el.getBoundingClientRect().left > edge + 12);
+    } else {
+      for (let i = shots.length - 1; i >= 0; i--){
+        if (shots[i].getBoundingClientRect().left < edge - 12){ target = shots[i]; break; }
+      }
+    }
+    if (!target) return;
+    x -= target.getBoundingClientRect().left - edge;
+    place();
   }
 
-  pauseReel = () => { clearTimeout(timer); progress.classList.remove('run'); };
-
-  function arm(){
-    clearTimeout(timer);
-    progress.classList.remove('run');
-    if (holding()) return;
-    void progress.offsetWidth;
-    progress.style.animationDuration = HOLD + 'ms';
-    progress.classList.add('run');
-    timer = setTimeout(() => { show(index + 1); arm(); }, HOLD);
-  }
-
-  reel.querySelector('.reel-next').addEventListener('click', () => { show(index + 1); arm(); });
-  reel.querySelector('.reel-prev').addEventListener('click', () => { show(index - 1); arm(); });
-  reel.addEventListener('mouseenter', () => { clearTimeout(timer); progress.classList.remove('run'); });
-  reel.addEventListener('mouseleave', arm);
-  document.addEventListener('visibilitychange', arm);
-  show(0);
-  arm();
+  frame.addEventListener('mouseenter', () => { hover = true; });
+  frame.addEventListener('mouseleave', () => { hover = false; last = 0; });
+  reel.querySelector('.reel-next').addEventListener('click', () => jump(1));
+  reel.querySelector('.reel-prev').addEventListener('click', () => jump(-1));
+  window.addEventListener('resize', () => { measure(); place(); });
+  measure();
+  place();
+  requestAnimationFrame(tick);
 </script>
 </body>
 </html>
